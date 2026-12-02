@@ -6,6 +6,7 @@ import (
 	"time"
 
 	repo "github.com/JabezJesudasonJena/go-api/internal/adapters/postgresql/sqlc"
+	"github.com/JabezJesudasonJena/go-api/internal/orders"
 	"github.com/JabezJesudasonJena/go-api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -36,6 +37,10 @@ func (app *application) mount() http.Handler {
 	productHandler := products.Newhandler(productService)
 	r.Get("/products", productHandler.ListProducts)
 	r.Get("/products/{id}", productHandler.FindProductByID)
+
+	orderService := orders.NewService(repo.New(app.db), app.db)
+	orderHandler := orders.NewHandler(orderService)
+	r.Post("/orders", orderHandler.PlaceOrder)
 
 	return r
 }

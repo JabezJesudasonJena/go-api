@@ -1,1 +1,10 @@
-GET http://localhost:8080/health
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "customer_id": 1,
+  "items": [
+    {"product_id":  1, "quantity":  1},
+    {"product_id":  2, "quantity" :  1}
+  ]
+}

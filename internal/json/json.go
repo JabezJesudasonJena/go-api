@@ -13,3 +13,9 @@ func Write(w http.ResponseWriter, status int, data any) {
 		slog.Error("json encode error", "error", err)
 	}
 }
+
+func Read(r *http.Request, data any) error {
+	decorder := json.NewDecoder(r.Body)
+	decorder.DisallowUnknownFields()
+	return decorder.Decode(data)
+}

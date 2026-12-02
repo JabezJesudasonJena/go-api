@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/internal/adapters/postgresql/migrations/000002_create_orders.down.sql" value="e78bfa9c-ee98-4d86-984b-5ebbd2ac58bd" />
+    <file url="file://$PROJECT_DIR$/internal/adapters/postgresql/migrations/000002_create_orders.up.sql" value="e78bfa9c-ee98-4d86-984b-5ebbd2ac58bd" />
+  </component>
+</project>

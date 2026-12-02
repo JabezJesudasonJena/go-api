@@ -9,6 +9,63 @@ import (
 	"context"
 )
 
+const createOrder = `-- name: CreateOrder :one
+INSERT INTO orders (cust_id)
+VALUES ($1)
+RETURNING id, cust_id, created_at
+`
+
+func (q *Queries) CreateOrder(ctx context.Context, custID int64) (Order, error) {
+	row := q.db.QueryRow(ctx, createOrder, custID)
+	var i Order
+	err := row.Scan(&i.ID, &i.CustID, &i.CreatedAt)
+	return i, err
+}
+
+const createOrderitems = `-- name: CreateOrderitems :many
+INSERT INTO order_items (order_id, product_id, quantity, price_cents)
+VALUES ($1, $2, $3, $4)
+RETURNING id, order_id, product_id, quantity, price_cents
+`
+
+type CreateOrderitemsParams struct {
+	OrderID    int64 `json:"order_id"`
+	ProductID  int64 `json:"product_id"`
+	Quantity   int32 `json:"quantity"`
+	PriceCents int32 `json:"price_cents"`
+}
+
+func (q *Queries) CreateOrderitems(ctx context.Context, arg CreateOrderitemsParams) ([]OrderItem, error) {
+	rows, err := q.db.Query(ctx, createOrderitems,
+		arg.OrderID,
+		arg.ProductID,
+		arg.Quantity,
+		arg.PriceCents,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []OrderItem
+	for rows.Next() {
+		var i OrderItem
+		if err := rows.Scan(
+			&i.ID,
+			&i.OrderID,
+			&i.ProductID,
+			&i.Quantity,
+			&i.PriceCents,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const findProductByID = `-- name: FindProductByID :one
 SELECT
     id, name, price_in_cents, quantity, created_at
