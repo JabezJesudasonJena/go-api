@@ -1,15 +1,15 @@
 services:
   postgres:
-    image: postgres:latest
-    container_name: shop-postgres
+    image: postgres:17-alpine
+    container_name: tiago_postgres
     environment:
-      POSTGRES_DB: shop
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: products
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - tiago_pgdata:/var/lib/postgresql/data
 
 volumes:
-  postgres_data:
+  tiago_pgdata:
