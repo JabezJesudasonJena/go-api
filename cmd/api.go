@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-
+	"github.com/JabezJesudasonJena/go-api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
@@ -32,6 +32,10 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("all good"))
 	})
+	productService := products.NewService()
+
+	productHandler := products.Newhandler(productService)
+	r.Get("/products", productHandler.ListProducts)
 
 	return r
 }
@@ -39,8 +43,8 @@ func (app *application) mount() http.Handler {
 // run
 func (app *application) run(h http.Handler) error {
 	srv := &http.Server{
-		Addr: app.config.addr,
-		Handler: h,
+		Addr:         app.config.addr,
+		Handler:      h,
 		WriteTimeout: 30 * time.Second,
 		ReadTimeout:  30 * time.Second,
 		IdleTimeout:  time.Minute,
@@ -49,8 +53,6 @@ func (app *application) run(h http.Handler) error {
 	log.Printf("server has started at addr %s", app.config.addr)
 	return srv.ListenAndServe()
 }
-
-
 
 // run & mound
 type config struct {
