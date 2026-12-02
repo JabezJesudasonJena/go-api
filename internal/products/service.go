@@ -9,6 +9,7 @@ import (
 
 type Service interface {
 	ListProducts(ctx context.Context) ([]repo.Product, error)
+	GetSingleProduct(ctx context.Context, id int64) (repo.Product, error)
 }
 type svc struct {
 	repo repo.Querier
@@ -30,7 +31,7 @@ func (s *svc) GetSingleProduct(ctx context.Context, productID int64) (repo.Produ
 	product, err := s.repo.FindProductByID(ctx, productID)
 	if err != nil {
 		slog.Error("Failed to find product by id", "errror-product", err)
-		return nil, err
+		return repo.Product{}, err
 	}
 	return product, nil
 }

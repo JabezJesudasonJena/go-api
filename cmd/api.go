@@ -35,6 +35,7 @@ func (app *application) mount() http.Handler {
 
 	productHandler := products.Newhandler(productService)
 	r.Get("/products", productHandler.ListProducts)
+	r.Get("/products/{id}", productHandler.FindProductByID)
 
 	return r
 }
