@@ -20,13 +20,12 @@ func Newhandler(service Service) *handler {
 func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
 	//	1. Call the service -> ListProduct
 	//	2. Return JSON in an HTTP response
-	if err := h.service.ListProducts(r.Context()); err != nil {
+	products, err := h.service.ListProducts(r.Context())
+
+	if err != nil {
 		slog.Error("Error listing products: ", "error", err)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
-	products := struct {
-		Products []string `json:"products"`
-	}{}
 
 	json.Write(w, http.StatusOK, products)
 }

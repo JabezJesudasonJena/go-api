@@ -5,15 +5,14 @@ import (
 	"net/http"
 	"time"
 
+	repo "github.com/JabezJesudasonJena/go-api/internal/adapters/postgresql/sqlc"
 	"github.com/JabezJesudasonJena/go-api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/jackc/pgx/v5"
 )
 
-type application struct {
-	config config
-}
-
+// mount
 func (app *application) mount() http.Handler {
 
 	r := chi.NewRouter()
@@ -32,7 +31,7 @@ func (app *application) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("all good"))
 	})
-	productService := products.NewService()
+	productService := products.NewService(repo.New(app.db))
 
 	productHandler := products.Newhandler(productService)
 	r.Get("/products", productHandler.ListProducts)
@@ -55,6 +54,11 @@ func (app *application) run(h http.Handler) error {
 }
 
 // run & mound
+type application struct {
+	config config
+	db     *pgx.Conn
+}
+
 type config struct {
 	addr string
 	db   dbConfig
